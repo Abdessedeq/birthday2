@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2a0611">
+<title>Une surprise t'attend...</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ================= FOND : LUMIÈRE CHAUDE ================= -->
+<div id="bg">
+  <span class="glow g1"></span>
+  <span class="glow g2"></span>
+  <span class="glow g3"></span>
+  <span class="silk"></span>
+</div>
+<canvas id="dust"></canvas>
+<div id="petals"></div>
+<div id="grain"></div>
+<div id="vignette"></div>
+
+<!-- ================= UI GLOBALE ================= -->
+<button id="musicBtn" class="music-btn" aria-label="Musique">🔇</button>
+<div id="flash"></div>
+<div id="toast"></div>
+
+<main id="stage">
+
+  <!-- ============ 1 · INTRO ============ -->
+  <section class="screen is-active" id="scr-intro">
+    <div class="intro-wrap">
+      <span class="rule rule-top" id="introRule1"></span>
+      <p class="intro-kicker" id="introKicker">Une petite surprise t'attend...</p>
+      <h1 class="intro-name" id="introName">Pour <em id="nameSlot">—</em></h1>
+      <span class="rule rule-bot" id="introRule2"></span>
+      <button class="btn-gold" id="startBtn">
+        <span class="btn-shine"></span>
+        <span class="btn-label">COMMENCER</span>
+      </button>
+      <p class="micro" id="introHint">Mets le son 🎧</p>
+    </div>
+  </section>
+
+  <!-- ============ 2 · HUB : LES TROIS ÉPREUVES ============ -->
+  <section class="screen" id="scr-hub">
+    <header class="hub-head">
+      <p class="kicker">Trois épreuves</p>
+      <h2 class="hub-title">Ton histoire commence ici</h2>
+      <p class="hub-sub" id="hubSub">Choisis une carte</p>
+    </header>
+
+    <div class="cards">
+      <button class="card card-1" data-mission="1">
+        <span class="card-emblem">&#10084;</span>
+        <span class="card-txt">
+          <b class="card-name">Souvenirs</b>
+          <i class="card-sub">Épreuve I</i>
+        </span>
+        <span class="card-seal">&#10003;</span>
+        <span class="card-sheen"></span>
+      </button>
+
+      <button class="card card-2" data-mission="2">
+        <span class="card-emblem">&#9670;</span>
+        <span class="card-txt">
+          <b class="card-name">Mystère</b>
+          <i class="card-sub">Épreuve II</i>
+        </span>
+        <span class="card-seal">&#10003;</span>
+        <span class="card-sheen"></span>
+      </button>
+
+      <button class="card card-3" data-mission="3">
+        <span class="card-emblem">&#10022;</span>
+        <span class="card-txt">
+          <b class="card-name">Défi</b>
+          <i class="card-sub">Épreuve III</i>
+        </span>
+        <span class="card-seal">&#10003;</span>
+        <span class="card-sheen"></span>
+      </button>
+    </div>
+
+    <div class="sealbar">
+      <span class="sealbar-label">SCEAUX</span>
+      <span class="sealbar-count"><b id="fragCount">0</b> / 3</span>
+      <span class="sealbar-dots">
+        <i class="sdot" data-f="1">&#10084;</i>
+        <i class="sdot" data-f="2">&#9670;</i>
+        <i class="sdot" data-f="3">&#10022;</i>
+      </span>
+    </div>
+  </section>
+
+  <!-- ============ 3 · JEU 1 — SOUVENIRS ============ -->
+  <section class="screen" id="scr-game1">
+    <header class="game-head">
+      <p class="kicker">Épreuve I</p>
+      <h2 class="game-title">Souvenirs</h2>
+      <p class="game-rule">Trois lumières se souviennent de toi.<br>Trouve-les parmi les autres.</p>
+      <div class="pill"><span id="g1Count">0</span> / 3</div>
+    </header>
+    <div class="g1-field" id="g1Field"></div>
+    <p class="micro center" id="g1Foot">Touche les lumières pour les révéler</p>
+  </section>
+
+  <!-- ============ 4 · JEU 2 — MYSTÈRE ============ -->
+  <section class="screen" id="scr-game2">
+    <header class="game-head">
+      <p class="kicker">Épreuve II</p>
+      <h2 class="game-title">Mystère</h2>
+    </header>
+    <div class="glass riddle-card">
+      <p class="riddle-q" id="riddleQ"></p>
+      <div class="riddle-glyphs" id="riddleGlyphs"></div>
+      <p class="riddle-hint" id="riddleHint"></p>
+    </div>
+    <div class="riddle-options" id="riddleOptions"></div>
+    <p class="micro center" id="g2Foot">Une seule réponse ouvre le passage</p>
+  </section>
+
+  <!-- ============ 5 · JEU 3 — DÉFI ============ -->
+  <section class="screen" id="scr-game3">
+    <header class="game-head tight">
+      <p class="kicker">Épreuve III</p>
+      <h2 class="game-title">Défi</h2>
+      <div class="hud">
+        <div class="hud-box"><span>SCORE</span><b><i id="g3Score">0</i> / 10</b></div>
+        <div class="hud-box"><span>TEMPS</span><b id="g3Time">15</b></div>
+      </div>
+      <div class="hud-legend">
+        <em class="lg lg-a">&#10022;</em> +1
+        <em class="lg lg-b">&#10022;</em> +2
+        <em class="lg lg-c">&#10007;</em> &minus;2
+      </div>
+      <div class="timebar"><i id="g3Bar"></i></div>
+    </header>
+    <div class="g3-field" id="g3Field"></div>
+    <div class="g3-overlay" id="g3Overlay">
+      <p class="g3-over-title" id="g3OverTitle">Prêt ?</p>
+      <p class="g3-over-sub" id="g3OverSub">Attrape 10 éclats en 15 secondes</p>
+      <button class="btn-gold small" id="g3Start"><span class="btn-shine"></span><span class="btn-label">COMMENCER</span></button>
+    </div>
+  </section>
+
+  <!-- ============ 6 · FUSION DES SCEAUX ============ -->
+  <section class="screen" id="scr-fusion">
+    <div class="fusion-wrap">
+      <p class="fusion-text" id="fusionText"></p>
+      <div class="fusion-stage" id="fusionStage">
+        <span class="frag f1">&#10084;</span>
+        <span class="frag f2">&#9670;</span>
+        <span class="frag f3">&#10022;</span>
+        <span class="key-core" id="keyCore">&#10070;</span>
+        <span class="fusion-ring"></span>
+        <span class="fusion-ring r2"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 · COFFRET VERROUILLÉ ============ -->
+  <section class="screen" id="scr-vault">
+    <div class="vault-wrap">
+      <p class="vault-line" id="vaultLine1">Les trois sceaux sont réunis.</p>
+      <p class="vault-line dim" id="vaultLine2">Mais le cadeau est encore verrouillé.</p>
+
+      <div class="glass vault-panel" id="vaultDoor">
+        <span class="vault-sheen"></span>
+        <div class="vault-dots">
+          <i class="vd"></i><i class="vd"></i><i class="vd"></i><i class="vd"></i><i class="vd"></i><i class="vd"></i>
+        </div>
+        <p class="vault-msg" id="vaultMsg">Entre le code</p>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button class="key" data-k="1">1</button>
+        <button class="key" data-k="2">2</button>
+        <button class="key" data-k="3">3</button>
+        <button class="key" data-k="4">4</button>
+        <button class="key" data-k="5">5</button>
+        <button class="key" data-k="6">6</button>
+        <button class="key" data-k="7">7</button>
+        <button class="key" data-k="8">8</button>
+        <button class="key" data-k="9">9</button>
+        <button class="key ghost" data-k="del">&#8592;</button>
+        <button class="key" data-k="0">0</button>
+        <button class="key ghost" data-k="ok">OK</button>
+      </div>
+      <p class="vault-tip" id="vaultTip"></p>
+    </div>
+  </section>
+
+  <!-- ============ 8 · BOÎTE CADEAU 3D ============ -->
+  <section class="screen" id="scr-gift">
+    <div class="gift-wrap">
+      <p class="gift-line" id="giftLine1">Une dernière surprise t'attend...</p>
+
+      <div class="gift-stage" id="giftStage">
+        <div class="gift-halo"></div>
+        <div class="beam" id="giftBeam"></div>
+
+        <div class="giftbox" id="giftBox">
+          <!-- corps -->
+          <div class="gb-body">
+            <span class="gb-rib"></span>
+            <span class="gb-seal" id="boxSeal"></span>
+            <div class="gb-mouth"></div>
+            <span class="gb-sheen"></span>
+          </div>
+          <!-- couvercle + nœud -->
+          <div class="gb-lid">
+            <div class="gb-lid-face"><span class="gb-rib"></span></div>
+            <svg class="gb-bow" viewBox="0 0 200 122" aria-hidden="true">
+              <defs>
+                <linearGradient id="gbGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%"   stop-color="#fffaea"/>
+                  <stop offset="28%"  stop-color="#f7e0a8"/>
+                  <stop offset="68%"  stop-color="#d8ae63"/>
+                  <stop offset="100%" stop-color="#a87c37"/>
+                </linearGradient>
+                <linearGradient id="gbGoldDark" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stop-color="#f2d79a"/>
+                  <stop offset="60%"  stop-color="#c99f52"/>
+                  <stop offset="100%" stop-color="#966d2f"/>
+                </linearGradient>
+                <radialGradient id="gbKnot" cx="35%" cy="30%" r="75%">
+                  <stop offset="0%"   stop-color="#fffdf6"/>
+                  <stop offset="40%"  stop-color="#f7e0a8"/>
+                  <stop offset="80%"  stop-color="#d8ae63"/>
+                  <stop offset="100%" stop-color="#a87c37"/>
+                </radialGradient>
+              </defs>
+
+              <g class="bow-tails" fill="url(#gbGoldDark)" stroke="#8a6329" stroke-opacity=".35" stroke-width="1">
+                <path d="M95,66 C 84,90 66,106 44,116 C 52,100 56,96 58,88 C 72,82 86,76 94,66 Z"/>
+                <path d="M105,66 C 116,90 134,106 156,116 C 148,100 144,96 142,88 C 128,82 114,76 106,66 Z"/>
+              </g>
+
+              <g class="bow-loops" fill="url(#gbGold)" stroke="#8a6329" stroke-opacity=".38" stroke-width="1.2">
+                <path d="M100,62 C 80,22 44,6 26,26 C 8,46 30,80 100,62 Z"/>
+                <path d="M100,62 C 120,22 156,6 174,26 C 192,46 170,80 100,62 Z"/>
+              </g>
+
+              <g class="bow-folds" fill="#8a6329" fill-opacity=".22">
+                <path d="M100,62 C 78,54 58,50 42,52 C 62,58 82,60 100,62 Z"/>
+                <path d="M100,62 C 122,54 142,50 158,52 C 138,58 118,60 100,62 Z"/>
+              </g>
+
+              <ellipse class="bow-knot" cx="100" cy="63" rx="19" ry="17"
+                       fill="url(#gbKnot)" stroke="#8a6329" stroke-opacity=".35" stroke-width="1"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="floor-shadow" id="floorShadow"></div>
+        <div class="reveal-orb" id="revealOrb">&#10084;</div>
+      </div>
+
+      <p class="gift-line pulse" id="giftLine2">Appuie pour ouvrir 🎁</p>
+    </div>
+  </section>
+
+  <!-- ============ 9 · PHOTOS — MODE FILM ============ -->
+  <section class="screen" id="scr-photos">
+    <div class="photo-layer" id="photoLayer"></div>
+    <div class="photo-warm"></div>
+    <div class="photo-shade"></div>
+    <div class="bar bar-top"></div>
+    <div class="bar bar-bottom"></div>
+    <div class="photo-caption" id="photoCaption"></div>
+    <div class="photo-counter"><b id="photoIndex">01</b><span class="sep">/</span><span id="photoTotal">04</span></div>
+    <div class="photo-progress" id="photoProgress"></div>
+    <div class="photo-nav">
+      <button class="pnav" id="photoPrev" aria-label="Précédent">&#8249;</button>
+      <button class="pnav" id="photoNext" aria-label="Suivant">&#8250;</button>
+    </div>
+    <p class="photo-hint" id="photoHint">Glisse ou touche pour continuer</p>
+  </section>
+
+  <!-- ============ 10 · GÂTEAU ============ -->
+  <section class="screen" id="scr-cake">
+    <div class="cake-wrap">
+      <p class="kicker" id="cakeKicker">Le grand jour</p>
+      <h2 class="cake-title" id="cakeTitle"></h2>
+
+      <div class="cake-scene" id="cakeScene">
+        <div class="cake-sparks" id="cakeSparks"></div>
+        <div class="candle">
+          <div class="flame" id="cakeFlame"><i class="f-core"></i><i class="f-halo"></i></div>
+          <div class="wick"></div>
+          <div class="candle-body"></div>
+        </div>
+        <div class="cake">
+          <div class="tier tier-top">
+            <span class="crown"></span>
+            <span class="gold-band"></span>
+          </div>
+          <div class="tier tier-mid">
+            <span class="gold-band"></span>
+            <span class="pearls"></span>
+          </div>
+          <div class="stand"></div>
+          <div class="petal-deco p-a"></div>
+          <div class="petal-deco p-b"></div>
+          <div class="petal-deco p-c"></div>
+        </div>
+      </div>
+
+      <p class="cake-cta pulse" id="cakeCta">Touche la bougie pour souffler</p>
+      <p class="cake-msg" id="cakeMsg"></p>
+      <button class="btn-gold small hidden" id="cakeNext"><span class="btn-shine"></span><span class="btn-label">CONTINUER</span></button>
+    </div>
+  </section>
+
+  <!-- ============ 11 · FINAL ============ -->
+  <section class="screen" id="scr-final">
+    <div class="final-wrap">
+      <div class="final-halo"></div>
+      <p class="final-line" id="finalLine1"></p>
+      <p class="final-line em" id="finalLine2"></p>
+      <span class="rule rule-mid"></span>
+      <p class="final-msg" id="finalMsg"></p>
+      <h2 class="final-big" id="finalBig"></h2>
+      <button class="btn-ghost hidden" id="replayBtn">Revivre l'aventure &#8635;</button>
+    </div>
+  </section>
+
+</main>
+
+<div id="rain"></div>
+<div id="confetti"></div>
+
+<audio id="bgm" loop preload="none"></audio>
+
+<script src="script.js"></script>
+</body>
+</html>
