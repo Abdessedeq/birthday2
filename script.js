@@ -8,10 +8,10 @@
 const CONFIG = {
 
   /* Le prénom affiché partout */
-  name: "Sara",
+  name: "HIND",
 
   /* Le code secret du coffret (3 à 6 chiffres) */
-  finalCode: "2608",
+  finalCode: "1009",
 
   /* Indice affiché après 2 erreurs (mets "" pour le désactiver) */
   codeHint: "Indice : le jour et le mois de ton anniversaire.",
